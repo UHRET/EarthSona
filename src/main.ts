@@ -295,7 +295,7 @@ async function prepare(item: Dataset) {
 
 function deck(item: Dataset) {
   return `<button class="dataset-button" data-dataset="${item.id}" ${dataset === item ? 'aria-current="true"' : ''}>
-    <img src="${item.image}" alt="">
+    <img src="${item.thumbnail}" loading="lazy" alt="">
     <span><strong>${item.title[language]}</strong><small>${item.category[language]} · ${item.period}</small></span>
     <span aria-hidden="true" class="dataset-arrow">›</span>
   </button>`;
@@ -344,7 +344,7 @@ function render() {
         <figure>
           ${isGlobe && !labPage ? `<div class="globe-stage"><canvas id="globe" tabindex="0" role="group" aria-label="${t.globeHelp}" aria-describedby="globe-help"></canvas></div>` : ''}
           <div class="map" id="map" tabindex="0" aria-label="${t.mapLabel}" aria-describedby="globe-help" ${isGlobe ? 'hidden' : ''} style="--ratio:${dataset.width} / ${dataset.height}">
-            <img src="${dataset.image}" alt="${t.mapLabel}" width="${dataset.width}" height="${dataset.height}" draggable="false">
+            ${!isGlobe && !labPage ? `<img src="${dataset.image}" alt="${t.mapLabel}" width="${dataset.width}" height="${dataset.height}" draggable="false">` : ''}
             <div class="map-overlay" aria-hidden="true">${markers}<span id="scanline" hidden></span><span id="scan-note" hidden></span><span id="scan-target" hidden></span><span id="crosshair" hidden></span><span id="pointer-laser" hidden></span><span id="pointer-target" hidden></span></div>
           </div>
           <figcaption class="map-caption">
@@ -366,7 +366,7 @@ function render() {
       <section class="player" aria-labelledby="dataset-title">
         <div class="track-card card">
           <div class="now-playing">
-            <img src="${dataset.image}" alt="">
+            <img src="${dataset.thumbnail}" alt="">
             <div class="selection">
               <h2 id="dataset-title" tabindex="-1">${dataset.title[language]}</h2>
               <strong id="selection"></strong><span id="result"></span>
@@ -501,7 +501,7 @@ function render() {
       </div>
       <main id="main" tabindex="-1" data-page="${view}">${isPlayerView() ? studio : view === 'library' ? library : view === 'explore' ? explore : view === 'compose' ? studioMarkup(piece, step, language, composing, exporting) : about}</main>
       <aside class="mini-player card" id="mini-player" hidden aria-label="${t.nowPlaying}">
-        <button class="dataset-button" data-view="studio"><img src="${dataset.image}" alt="">
+        <button class="dataset-button" data-view="studio"><img src="${dataset.thumbnail}" loading="lazy" alt="">
         <span><strong>${dataset.title[language]}</strong><small id="mini-status"></small></span></button>
         <button class="secondary" data-stop aria-label="${t.stop}">${icon('stop')}</button>
       </aside>

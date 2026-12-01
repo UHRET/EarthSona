@@ -13,6 +13,7 @@ export interface Dataset {
   description: Localized;
   period: string;
   image: string;
+  thumbnail: string;
   category: Localized;
   geography?: { projection: 'equirectangular'; bounds: Bounds };
   density?: { point: number; column: number };
@@ -37,6 +38,7 @@ export const datasets: readonly Dataset[] = [
     description: { en: 'Hear where Earth’s night lights grew brighter or dimmer between 2012 and 2023.', tr: '2012 ile 2023 arasında Dünya’nın gece ışıklarının nerede arttığını veya azaldığını dinle.' },
     period: '2012–2023',
     image: map('night-lights.png'),
+    thumbnail: map('thumbnails/night-lights.webp'),
     geography: { projection: 'equirectangular', bounds: globalBounds },
     width: 1496,
     height: 864,
@@ -68,6 +70,7 @@ export const datasets: readonly Dataset[] = [
     description: { en: 'Listen to the warm and cool colors of NASA’s sea surface currents visualization.', tr: 'NASA’nın deniz yüzeyi akıntıları görselindeki sıcak ve soğuk renkleri dinle.' },
     period: 'ECCO2',
     image: map('ocean.webp'),
+    thumbnail: map('thumbnails/ocean.webp'),
     geography: { projection: 'equirectangular', bounds: globalBounds },
     flowRegister: -5,
     width: 1440,
@@ -100,6 +103,7 @@ export const datasets: readonly Dataset[] = [
     description: { en: 'Compare the vegetation height colors in a GEDI globe rendering.', tr: 'GEDI küre görselindeki bitki örtüsü yükseklik renklerini karşılaştır.' },
     period: '2018–2019',
     image: map('gedi.webp'),
+    thumbnail: map('thumbnails/gedi.webp'),
     width: 1024,
     height: 576,
     flowRegister: 3,
@@ -133,6 +137,7 @@ export const datasets: readonly Dataset[] = [
     description: { en: 'Explore the density of visible ISS lightning marks in a NASA still.', tr: 'NASA karesindeki görünür ISS yıldırım işaretlerinin yoğunluğunu keşfet.' },
     period: 'ISS LIS',
     image: map('lightning.webp'),
+    thumbnail: map('thumbnails/lightning.webp'),
     geography: { projection: 'equirectangular', bounds: globalBounds },
     width: 1024,
     height: 512,

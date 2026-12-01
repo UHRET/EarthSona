@@ -1,6 +1,6 @@
 # Dataset sources and mapping
 
-The catalog lives in [src/datasets.ts](../src/datasets.ts). Each entry records the published image, preprocessing, pixel classifier, presets, and any geographic bounds. The playback signal comes from the bundled raster, including for globe interactions. EarthSona ships one prepared image per entry. Date ranges describe the source material or comparison represented by that image. The app samples pixels rather than traversing the upstream time series.
+The catalog lives in [src/datasets.ts](../src/datasets.ts). Each entry records the published image, preprocessing, pixel classifier, presets, and any geographic bounds. The playback signal comes from the bundled raster, including for globe interactions. EarthSona ships one prepared source raster and one artwork thumbnail per entry. Date ranges describe the source material or comparison represented by that image. The app samples pixels rather than traversing the upstream time series.
 
 | Bundled raster | Source and preparation | Mapping |
 | --- | --- | --- |
@@ -15,10 +15,32 @@ Named presets start with a 25 × 25 patch and can expand to 51 × 51. Map auditi
 
 NASA imagery is credited separately from the app's [code license](../LICENSE). See the linked source pages and [NASA's Images and Media Usage Guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). `public/asteronix.webp` is the Asteronix team mark. `public/starfield.webp` is a procedurally generated decorative texture.
 
+## Artwork thumbnails
+
+Player, Explore, Library, and the mini-player use local WebP artwork from `public/maps/thumbnails/`. Each thumbnail is derived from the bundled raster in the table above and carries the same source credit. Keeping the source aspect ratio lets the existing artwork styles crop it to fit. The largest artwork slot is 54 CSS pixels tall, so the thumbnails are 162 pixels tall to cover 3× displays. The globe, flat map, and sampling use the original raster.
+
+| Thumbnail | Dimensions |
+| --- | ---: |
+| `night-lights.webp` | 281 × 162 |
+| `ocean.webp` | 324 × 162 |
+| `gedi.webp` | 288 × 162 |
+| `lightning.webp` | 324 × 162 |
+
+From the repository root, use ImageMagick 7 with WebP support to regenerate the artwork. The released thumbnails were made with ImageMagick 7.1.2-35. The command writes only to the thumbnail directory.
+
+```sh
+mkdir -p public/maps/thumbnails
+for source in night-lights.png ocean.webp gedi.webp lightning.webp; do
+  magick "public/maps/$source" -strip -filter Lanczos -resize x162 \
+    -define webp:method=6 -define webp:use-sharp-yuv=true -quality 80 \
+    "public/maps/thumbnails/${source%.*}.webp" || exit 1
+done
+```
+
 ## Adding a dataset
 
 1. Put the prepared image in `public/maps/`. Record the source URL, creator credits, reuse terms, selected still or timestamp, crop and resize, and final dimensions on this page. For Night Lights, the released raster is a 1496 × 864 resize of one global panel from SVS 5313.
-2. Add a `Dataset` entry in `src/datasets.ts` with an ID, local image path, dimensions, and classifier. Set the equirectangular projection and geographic bounds only after verifying alignment of the published crop. Leave `geography` unset when alignment is unknown, as with the GEDI still.
+2. Add a `Dataset` entry in `src/datasets.ts` with an ID, local source image and artwork thumbnail paths, source dimensions, and classifier. Set the equirectangular projection and geographic bounds only after verifying alignment of the published crop. Leave `geography` unset when alignment is unknown, as with the GEDI still.
 3. Validate contrasting presets on the actual bundled raster. Night Lights uses normalized points `{ x: .690, y: .378 }` for Western India and `{ x: .466, y: .270 }` for Western Europe. Its classifier returns `1` for qualifying purple pixels, `-1` for qualifying orange pixels, and `0` otherwise. Confirm opposite contours, check a weak or empty patch, and compare equivalent globe and 2D picks when alignment is available.
 4. Write both English and Turkish titles, categories, descriptions, preset names, processing notes, mapping explanations, and sign labels. State what the source visualization represents and how the app maps displayed pixels to sound. For example, ISS Lightning coverage is the fraction of visible mark pixels in the sample. Run the [contributor checks](../CONTRIBUTING.md).
 
