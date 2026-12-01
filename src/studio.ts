@@ -27,7 +27,7 @@ function sourceName(note: Note | undefined, language: Language) {
     (source.column ? `${Math.round(source.x * 100)}%` : `${Math.round(source.x * 100)}%, ${Math.round(source.y * 100)}%`));
 }
 
-export function studioMarkup(piece: Composition, selected: number, language: Language, playing: boolean, exporting: string) {
+export function studioMarkup(piece: Composition, selected: number, language: Language, playing: boolean, exporting: boolean, exportMessage: string) {
   const tr = language === 'tr';
   const note = piece.notes.find(item => item.step === selected);
   const source = sourceName(note, language);
@@ -58,12 +58,13 @@ export function studioMarkup(piece: Composition, selected: number, language: Lan
         <button class="secondary" type="button" data-remove-note ${note ? '' : 'disabled'}>${tr ? 'Kaldır' : 'Remove'}</button>
       </form>
       ${source ? `<p class="studio-source">${source}</p>` : ''}
+      <span id="composition-status" role="status"></span>
       <div class="studio-tools studio-export">
         <label>${tr ? 'Dosya biçimi' : 'File format'}
           <select id="studio-format"><option value="wav">WAV</option>${format ? '<option value="webm">WebM / Opus</option>' : ''}</select></label>
-        <button class="secondary" data-export ${!piece.notes.length || exporting ? 'disabled' : ''}>${tr ? 'İndir' : 'Download'}</button>
+        <button class="secondary" data-export ${piece.notes.length ? `aria-disabled="${exporting}"` : 'disabled'}>${tr ? 'İndir' : 'Download'}</button>
         <small class="studio-formats">${tr ? 'MP3 bu sürümde kullanılamıyor.' : 'MP3 is unavailable in this build.'}</small>
-        <span id="export-status" role="status">${exporting}</span>
+        <span id="export-status" role="status">${exportMessage}</span>
       </div>
     </section>`;
 }

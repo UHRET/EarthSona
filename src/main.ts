@@ -41,6 +41,7 @@ const icon = (name: keyof typeof icons) =>
 type View = 'explore' | 'studio' | 'library' | 'about' | 'compose' | 'lab';
 type Selection = { point: Point; label: 'point' | 'scanPoint' | 'rowPoint' | 'direct' } | { point: Point; region: number };
 type Status = 'ready' | 'starting' | 'listening' | 'stopped' | 'audioError';
+type ExportStatus = 'rendering' | 'encoding' | 'exportDone' | 'exportError';
 type AssetState = 'loading' | 'retrying' | 'ready' | 'failed';
 const player = new Player(() => {
   stopInteraction();
@@ -101,7 +102,8 @@ const isPlayerView = () => view === 'studio' || view === 'lab';
 let piece = restoreComposition();
 let step = 0;
 let composing = false;
-let exporting = '';
+let exportStatus: ExportStatus | undefined;
+const exportInProgress = () => exportStatus === 'rendering' || exportStatus === 'encoding';
 let studioStatus = '';
 let format: 'wav' | 'webm' = 'wav';
 
@@ -137,40 +139,37 @@ function addSample() {
   route('compose');
 }
 
+function updateExportStatus(next: ExportStatus) {
+  if (exportStatus === next) return;
+  exportStatus = next;
+  const control = app.querySelector<HTMLButtonElement>('[data-export]');
+  if (control && !control.disabled) control.setAttribute('aria-disabled', String(exportInProgress()));
+  const message = document.getElementById('export-status');
+  if (message) message.textContent = copy[language][next];
+}
+
 async function downloadPiece() {
-  if (exporting || !piece.notes.length) return;
+  if (exportInProgress() || !piece.notes.length) return;
   const choice = app.querySelector<HTMLSelectElement>('#studio-format')!.value as typeof format;
   format = choice;
   const snapshot = { tempo: piece.tempo, notes: [...piece.notes] };
-  const update = (message: string) => {
-    exporting = message;
-    const label = document.getElementById('export-status');
-    if (label) label.textContent = message;
-    const control = app.querySelector<HTMLButtonElement>('[data-export]');
-    if (control) control.disabled = true;
-  };
-  stopInteraction();
-  refresh();
-  if (view === 'compose') render();
-  update(copy[language].rendering);
+  updateExportStatus('rendering');
   try {
+    stopInteraction();
+    refresh();
     const { exportPiece, exportFormats } = await import('./studio-export');
     if (!exportFormats().includes(choice)) throw new Error('Unsupported format');
-    const file = await exportPiece(snapshot, choice, stage => update(copy[language][stage]));
+    const file = await exportPiece(snapshot, choice, updateExportStatus);
     const url = URL.createObjectURL(file);
     const link = document.createElement('a');
     link.href = url;
     link.download = `EarthSona.${choice}`;
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-    update(copy[language].exportDone);
+    updateExportStatus('exportDone');
   } catch (error) {
     console.error(error);
-    update(copy[language].exportError);
-  } finally {
-    exporting = '';
-    const control = app.querySelector<HTMLButtonElement>('[data-export]');
-    if (control) control.disabled = !piece.notes.length;
+    updateExportStatus('exportError');
   }
 }
 
@@ -336,6 +335,7 @@ function render() {
   globe?.dispose();
   globe = undefined;
   const t = copy[language];
+  const exportMessage = exportStatus ? t[exportStatus] : '';
   document.documentElement.lang = language;
   const nav = (name: View) => `<button data-view="${name}" ${view === name ? 'aria-current="page"' : ''}>${icon(name)}<span>${name === 'studio' ? t.player : t[name]}</span></button>`;
   const regions = dataset.regions.map((region, index) => `<button class="region-button" data-region="${index}">
@@ -528,7 +528,7 @@ function render() {
       <div class="quick-playback" ${quickPlayback ? '' : 'hidden'}>
         <button class="secondary" data-quick-playback>${t.goToPlayback}</button>
       </div>
-      <main id="main" tabindex="-1" data-page="${view}">${isPlayerView() ? studio : view === 'library' ? library : view === 'explore' ? explore : view === 'compose' ? studioMarkup(piece, step, language, composing, exporting) : about}</main>
+      <main id="main" tabindex="-1" data-page="${view}">${isPlayerView() ? studio : view === 'library' ? library : view === 'explore' ? explore : view === 'compose' ? studioMarkup(piece, step, language, composing, exportInProgress(), exportMessage) : about}</main>
       <aside class="mini-player card" id="mini-player" hidden aria-label="${t.nowPlaying}">
         <button class="dataset-button" data-view="studio"><img src="${dataset.thumbnail}" loading="lazy" alt="">
         <span><strong>${dataset.title[language]}</strong><small id="mini-status"></small></span></button>
@@ -1214,7 +1214,7 @@ app.addEventListener('click', event => {
       if (request !== playbackRequest) return;
       stop('audioError');
       refresh();
-      const message = document.getElementById('export-status');
+      const message = document.getElementById('composition-status');
       if (message) message.textContent = copy[language].audioError;
     });
   } else if (button.dataset.step !== undefined) {
@@ -1369,7 +1369,7 @@ app.addEventListener('submit', event => {
   const midi = numberWithin(Number(fields.get('pitch')), 36, 96, 60);
   const old = piece.notes.find(note => note.step === step);
   if (next !== step && piece.notes.some(note => note.step === next)) {
-    document.getElementById('export-status')!.textContent = copy[language].occupiedStep;
+    document.getElementById('composition-status')!.textContent = copy[language].occupiedStep;
     return;
   }
   stopInteraction('ready');
