@@ -19,6 +19,13 @@ NASA imagery is credited separately from the app's [code license](../LICENSE). S
 
 Player, Explore, Library, and the mini-player use local WebP artwork from `public/maps/thumbnails/`. Each thumbnail is derived from the bundled raster in the table above and carries the same source credit. Keeping the source aspect ratio lets the existing artwork styles crop it to fit. The largest artwork slot is 54 CSS pixels tall, so the thumbnails are 162 pixels tall to cover 3× displays. The globe, flat map, and sampling use the original raster.
 
+| Thumbnail | Dimensions |
+| --- | ---: |
+| `night-lights.webp` | 281 × 162 |
+| `ocean.webp` | 324 × 162 |
+| `gedi.webp` | 288 × 162 |
+| `lightning.webp` | 324 × 162 |
+
 From the repository root, use ImageMagick 7 with WebP support to regenerate the artwork. The released thumbnails were made with ImageMagick 7.1.2-35. The command writes only to the thumbnail directory.
 
 ```sh
