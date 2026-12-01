@@ -41,11 +41,12 @@ const icon = (name: keyof typeof icons) =>
 type View = 'explore' | 'studio' | 'library' | 'about' | 'compose' | 'lab';
 type Selection = { point: Point; label: 'point' | 'scanPoint' | 'rowPoint' | 'direct' } | { point: Point; region: number };
 type Status = 'ready' | 'starting' | 'listening' | 'stopped' | 'audioError';
+type AssetState = 'loading' | 'retrying' | 'ready' | 'failed';
 const player = new Player(() => {
   stopInteraction();
   refresh();
 });
-const frameCache = new Map<string, Promise<ImageData>>();
+const frameCache = new Map<string, ReturnType<typeof readImage>>();
 const app = document.querySelector<HTMLDivElement>('#app')!;
 let language: Language = 'en';
 try { if (localStorage.getItem('earthsona-language') === 'tr') language = 'tr'; } catch { /* optional storage */ }
@@ -83,7 +84,7 @@ let globeAction: 'audition' | 'rotate' = 'audition';
 const globeView: GlobeView = { longitude: 25 * radians, latitude: 15 * radians };
 let globe: ReturnType<typeof mountGlobe> | undefined;
 let globeBackdrop: ImageData | undefined;
-let backdropRequested = false;
+let backdropState: AssetState | 'idle' = 'idle';
 function applyMotion() {
   document.documentElement.classList.toggle('reduce-motion', reduced());
   globe?.wake();
@@ -205,7 +206,9 @@ const savedStyle = preference(styleKey, 'motif');
 let style: Style = savedStyle === 'flow' || savedStyle === 'rgb' ? savedStyle : 'motif';
 let volume = 65;
 let frame: ImageData | undefined;
-let frameError = false;
+let frameImage: HTMLImageElement | undefined;
+let frameState: AssetState = 'loading';
+let frameRequest = 0;
 let status: Status = 'ready';
 let selection: Selection | undefined;
 let signal: Signal | null = null;
@@ -266,7 +269,7 @@ async function readImage(url: string) {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw Error('Canvas unavailable');
   ctx.drawImage(image, 0, 0);
-  return ctx.getImageData(0, 0, canvas.width, canvas.height);
+  return { image, pixels: ctx.getImageData(0, 0, canvas.width, canvas.height) };
 }
 
 function loadFrame(item: Dataset) {
@@ -281,14 +284,32 @@ function loadFrame(item: Dataset) {
 }
 
 async function prepare(item: Dataset) {
+  const request = ++frameRequest;
   try {
-    const decoded = await loadFrame(item);
-    if (dataset !== item) return;
-    columns = scanColumns(decoded, item);
-    frame = decoded;
+    const { image, pixels } = await loadFrame(item);
+    if (request !== frameRequest) return;
+    columns = scanColumns(pixels, item);
+    frame = pixels;
+    frameImage = image;
+    frameState = 'ready';
   } catch {
-    if (dataset !== item) return;
-    frameError = true;
+    if (request !== frameRequest) return;
+    frameState = 'failed';
+  }
+  refresh();
+}
+
+async function loadBackdrop() {
+  if (backdropState !== 'idle' && backdropState !== 'failed') return;
+  const retry = backdropState === 'failed';
+  backdropState = retry ? 'retrying' : 'loading';
+  if (retry) refresh();
+  try {
+    const { pixels } = await readImage(import.meta.env.BASE_URL + 'blue-marble.webp');
+    globeBackdrop = pixels;
+    backdropState = 'ready';
+  } catch {
+    backdropState = 'failed';
   }
   refresh();
 }
@@ -324,7 +345,7 @@ function render() {
     </button>`).join('');
   const markers = dataset.regions.map(({point}, index) => `<span class="marker" style="--x:${point.x * 100}%;--y:${point.y * 100}%" data-marker="${index}">${String.fromCharCode(65 + index)}</span>`).join('');
   const catalog = () => datasets.map(deck).join('');
-  const isGlobe = !!dataset.geography && !flat && !frameError;
+  const isGlobe = !!dataset.geography && !flat;
   const labPage = view === 'lab';
   const pageTitle = view === 'studio' ? 'EarthSona' : view === 'about' ? t.settings : t[view];
   const scanProgress = `<label class="progress-label"><span>${t.scanProgress}</span><output id="scan-progress-value">0%</output>
@@ -341,10 +362,13 @@ function render() {
           <button data-globe-action="audition" aria-pressed="${globeAction === 'audition'}">${t.audition}</button>
           <button data-globe-action="rotate" aria-pressed="${globeAction === 'rotate'}">${t.rotate}</button>
         </div>` : ''}
+        ${isGlobe && !labPage && dataset.id !== 'night' ? `<div class="asset-feedback">
+          <div id="backdrop-status" role="status"></div>
+          <button class="secondary" data-retry-backdrop aria-describedby="backdrop-status" hidden>${t.retryBackdrop}</button>
+        </div>` : ''}
         <figure>
           ${isGlobe && !labPage ? `<div class="globe-stage"><canvas id="globe" tabindex="0" role="group" aria-label="${t.globeHelp}" aria-describedby="globe-help"></canvas></div>` : ''}
           <div class="map" id="map" tabindex="0" aria-label="${t.mapLabel}" aria-describedby="globe-help" ${isGlobe ? 'hidden' : ''} style="--ratio:${dataset.width} / ${dataset.height}">
-            ${!isGlobe && !labPage ? `<img src="${dataset.image}" alt="${t.mapLabel}" width="${dataset.width}" height="${dataset.height}" draggable="false">` : ''}
             <div class="map-overlay" aria-hidden="true">${markers}<span id="scanline" hidden></span><span id="scan-note" hidden></span><span id="scan-target" hidden></span><span id="crosshair" hidden></span><span id="pointer-laser" hidden></span><span id="pointer-target" hidden></span></div>
           </div>
           <figcaption class="map-caption">
@@ -372,6 +396,10 @@ function render() {
               <strong id="selection"></strong><span id="result"></span>
             </div>
             <span class="status" id="player-status" role="status"></span>
+          </div>
+          <div class="asset-feedback">
+            <div id="frame-status" role="status"></div>
+            <button class="secondary" data-retry-frame aria-describedby="frame-status player-status" hidden>${t.retryMap}</button>
           </div>
           ${scanProgress}
         </div>
@@ -484,6 +512,7 @@ function render() {
       <a href="https://www.spaceappschallenge.org/2026/find-a-team/asteronix-uhret/" target="_blank" rel="noopener noreferrer">${t.teamLink} ${icon('arrow')}</a>
     </section>`;
 
+  app.querySelector('#map > img')?.remove();
   app.innerHTML = `
     <a class="skip" href="#main">${t.skip}</a>
     <header class="header">
@@ -520,10 +549,7 @@ function render() {
   if (picker && [...picker.options].some(option => option.value === format)) picker.value = format;
   const canvas = app.querySelector<HTMLCanvasElement>('#globe');
   if (canvas && dataset.geography) {
-    if (dataset.id !== 'night' && !globeBackdrop && !backdropRequested) {
-      backdropRequested = true;
-      void readImage(import.meta.env.BASE_URL + 'blue-marble.webp').then(value => { globeBackdrop = value; globe?.wake(); }).catch(() => {});
-    }
+    if (dataset.id !== 'night' && backdropState === 'idle') void loadBackdrop();
     globe = mountGlobe(canvas, {
       view: globeView, bounds: dataset.geography.bounds, dataset, light: theme === 'light',
       laser: () => laser, reduced, frame: () => frame,
@@ -589,9 +615,33 @@ function refresh() {
     : t[mode === 'data' ? 'dataHint' : 'ambientHint']);
   set('playback-style-hint', style === 'flow' ? t.flowStyleHint : style === 'rgb' ? t.rgbStyleHint : t.motifStyleHint);
   const selectedRegion = selection && 'region' in selection ? selection.region : -1;
-  const statusText = frameError ? t.assetError : !frame ? t.loading : scanning ? t.scanning : t[status];
-  set('player-status', status === 'audioError' && frame && !scanning ? t.stopped : frameError ? t.stopped : statusText);
-  set('selection', frameError ? t.assetError : !frame ? t.loading : status === 'audioError' ? t.audioError :
+  const frameRetry = app.querySelector<HTMLButtonElement>('[data-retry-frame]')!;
+  const focusTransport = frameState === 'ready' && document.activeElement === frameRetry;
+  frameRetry.hidden = frameState !== 'failed' && frameState !== 'retrying';
+  frameRetry.setAttribute('aria-disabled', String(frameState === 'retrying'));
+  set('frame-status', frameState === 'failed' ? t.assetError : '');
+  set('player-status', frameState === 'failed' ? t.stopped : !frame ? t.loading :
+    scanning ? t.scanning : status === 'audioError' ? t.stopped : t[status]);
+  const backdropRetry = app.querySelector<HTMLButtonElement>('[data-retry-backdrop]');
+  if (backdropRetry) {
+    const focusGlobe = backdropState === 'ready' && document.activeElement === backdropRetry;
+    backdropRetry.hidden = backdropState !== 'failed' && backdropState !== 'retrying';
+    backdropRetry.setAttribute('aria-disabled', String(backdropState === 'retrying'));
+    set('backdrop-status', backdropState === 'failed' ? t.backdropError :
+      backdropState === 'ready' ? '' : t.backdropLoading);
+    if (focusGlobe) app.querySelector<HTMLButtonElement>('[data-display="globe"]')?.focus();
+  }
+
+  // The 2D view uses the same decoded image as sampling, including during a retry.
+  const map = document.getElementById('map')!;
+  if (view === 'studio' && !map.hidden && frameImage && frameImage.parentElement !== map) {
+    frameImage.alt = t.mapLabel;
+    frameImage.width = dataset.width;
+    frameImage.height = dataset.height;
+    frameImage.draggable = false;
+    map.prepend(frameImage);
+  }
+  set('selection', !frame ? '' : status === 'audioError' ? t.audioError :
     selectedRegion >= 0 ? dataset.regions[selectedRegion].name[language] : selection && 'label' in selection ? (scanning && style === 'flow' ? t.flowSource : t[selection.label === 'direct' ? 'point' : selection.label === 'rowPoint' ? 'scanRowPoint' : selection.label]) : dataset.regions[0].name[language]);
   set('result', status === 'audioError' || !frame ? '' : !selection ? t.choose : (signal?.nearby ? t.nearby + ' · ' : '') + formatSignal(signal) +
     (signal ? ` · ${percent[language].format(signal.coverage)} ${t.coverage}` : ''));
@@ -650,6 +700,7 @@ function refresh() {
   }
   transport.setAttribute('aria-label', label);
   transport.title = label;
+  if (focusTransport) transport.focus();
   for (const button of app.querySelectorAll<HTMLButtonElement>('[data-region-step]')) button.disabled = !frame;
   updatePlayhead();
   const scanNote = document.getElementById('scan-note')!;
@@ -730,7 +781,8 @@ function changeDataset(item: Dataset) {
     globeView.latitude = 15 * radians;
     frame = undefined;
     studioStatus = '';
-    frameError = false;
+    frameImage = undefined;
+    frameState = 'loading';
     scanPosition = 0;
     committedPoint = undefined;
     selection = undefined;
@@ -1187,6 +1239,13 @@ app.addEventListener('click', event => {
       control.setAttribute('aria-pressed', String(control.dataset.globeAction === globeAction));
     }
     refresh();
+  } else if (button.hasAttribute('data-retry-frame')) {
+    if (frameState !== 'failed') return;
+    frameState = 'retrying';
+    refresh();
+    void prepare(dataset);
+  } else if (button.hasAttribute('data-retry-backdrop')) {
+    void loadBackdrop();
   } else if (button.dataset.display) {
     flat = button.dataset.display === 'flat';
     render();

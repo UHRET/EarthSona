@@ -133,6 +133,8 @@ main { min-width: 0; padding: 34px clamp(20px, 3vw, 48px) 35px; background: #161
 .selection { display: grid; gap: 3px; line-height: 1.35; }
 .selection strong { font-size: 14px; }
 .selection span { color: var(--muted); font-size: 12px; }
+.asset-feedback > [role="status"]:not(:empty), .asset-feedback button { margin-bottom: 6px; }
+.asset-feedback button[aria-disabled="true"] { opacity: .55; cursor: default; }
 .transport { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
 .play, .secondary { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 40px; border-radius: 8px; font-size: 12px; font-weight: 740; padding: 6px 10px; }
 .play { background: var(--cyan); color: #251b13; border: 1px solid var(--cyan); }
