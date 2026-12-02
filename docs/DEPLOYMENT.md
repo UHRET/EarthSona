@@ -36,6 +36,12 @@ The asset-recovery check controls local raster, thumbnail, and Blue Marble reque
 
 The Studio export check exercises keyboard focus, localized feedback, failure and retry, duplicate activation, and navigation during export. It inspects downloaded WAV data and decodes WebM / Opus when the browser supports it.
 
+## Release candidate and rollback
+
+Build from a clean checkout of the candidate revision and record the exact commit, Node version, and commands. Keep the ZIP of the generated `dist/` contents and SHA-256 manifests for both the ZIP and each output file. Use the [owner acceptance checklist](RELEASE-ACCEPTANCE.md) to verify and serve that archive locally.
+
+At F9a baseline verification, Netlify project `05d877b6-e6d7-4e62-825b-4c1588a6f7d6` reported current deploy `6b0db22a2d65f04cb54b3d85` as ready. That deploy is the intended rollback target. Confirm the current and rollback deploys again before publication. [Netlify deploy history](https://app.netlify.com/projects/earthsona/deploys)
+
 ## Netlify
 
 The repository’s [Netlify configuration](../netlify.toml) specifies Node 22, `npm run build`, and `dist` as the publish directory. The previously observed production site used an extra mobile stylesheet and lowercase bundle references. The recovered mobile rules are now in `src/redesign.css`, and the regular build supplies the complete stylesheet.

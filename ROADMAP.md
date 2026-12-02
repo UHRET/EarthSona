@@ -14,19 +14,17 @@ EarthSona is building an Earth music player for everyday listening, a way to exp
 
 ## Status
 
-- **Shipped in the v0.1.0 codebase.** Player, Explore, Sonification Lab, Library, Studio, and Settings in English and Turkish. Four image-based datasets, globe and 2D views for aligned imagery, and 2D-only GEDI. Motif, Flow, RGB Chords, column and row scans, local Studio preview and WAV export, and conditional WebM / Opus export.
-- **In progress.** Documenting the post-hackathon direction and recording the current baseline for future verification.
-- **Planned.** The milestones below describe intended outcomes. Use linked issues and pull requests as work starts to track implementation and verification.
-- **Exploratory.** Items marked for evaluation need evidence before they become commitments. Candidate datasets are proposals.
+- **v0.1.0 foundation.** Player, Explore, Sonification Lab, Library, Studio, and Settings in English and Turkish. Four image-based datasets, globe and 2D views for aligned imagery, and 2D-only GEDI. Motif, Flow, RGB Chords, column and row scans, local Studio preview and WAV export, and conditional WebM / Opus export.
+- **v0.1.1 candidate.** F1–F7 are complete. F9a prepares the version, documentation, and release artifact. Owner acceptance and publication are separate steps.
+- **Planned and exploratory.** Later milestones describe intended outcomes. Candidate datasets require evaluation.
 
 ## v0.1.1 — Stability and Foundation
 
-- Audit the app's state, sampling, rendering, audio, and build/deployment paths. Fix confirmed defects in small changes and split tightly coupled code where it improves maintenance.
-- Profile startup, rendering, and interactions. Validate sustained playback, scan wraparound, Stop and Escape, and scheduling after timer stalls or backgrounding.
-- Add browser end-to-end coverage for representative Player, Lab, and Studio flows. Check desktop and mobile browser behavior, including touch, orientation changes, and playback on a physical phone.
-- Verify keyboard navigation, focus order, playback controls, and status announcements with screen readers. Exercise reduced motion and both languages at narrow and wide widths.
-- Listen on a mono speaker for the Night Lights contours, Ocean Currents Ambient Flow continuity, and Studio export playback.
-- Record the tested configurations and open findings, then prepare the first formal stable patch release.
+- **F1–F3.** Established the technical baseline, restored mobile styling in the reproducible static build, and updated build dependencies to address development dependency security findings.
+- **F4–F6.** Added on-demand original dataset loading, lightweight thumbnails, asset retries, and localized Studio export status with keyboard focus preservation.
+- **F7.** Validated sustained playback, cancellation, desktop Chromium background/resume, retained assets, and globe rendering on the merged baseline. F7 finished with validation findings and zero source changes.
+- **F8.** Deferred until a demonstrated maintenance, performance, or dataset-scaling requirement justifies architectural work.
+- **F9a.** See the [release notes](CHANGELOG.md), [F7 validation findings](docs/F7-VALIDATION.md), and [owner acceptance checklist](docs/RELEASE-ACCEPTANCE.md). Physical-device, screen-reader, and by-ear checks are pending.
 
 ## v0.2.0 — Earth Data Expansion
 
