@@ -24,6 +24,7 @@ playwright-cli -s=earthsona-parity open http://127.0.0.1:4183/ --browser=chromiu
 playwright-cli -s=earthsona-parity run-code --filename=tests/deployment-parity.browser.js
 playwright-cli -s=earthsona-parity run-code --filename=tests/dataset-loading.browser.js
 playwright-cli -s=earthsona-parity run-code --filename=tests/asset-recovery.browser.js
+playwright-cli -s=earthsona-parity run-code --filename=tests/studio-export.browser.js
 playwright-cli -s=earthsona-parity close
 ```
 
@@ -32,6 +33,8 @@ The check exercises the mobile breakpoints and drawer, switches to 2D, starts an
 The dataset-loading check covers cold Night Lights startup, thumbnail-only browsing, equivalent globe and 2D sampling, and an original raster load followed by cached revisits with normal HTTP caching enabled.
 
 The asset-recovery check controls local raster, thumbnail, and Blue Marble requests to exercise explicit retries, playback cancellation, and delayed responses across dataset changes. It checks keyboard focus in the English Player and Turkish Lab.
+
+The Studio export check exercises keyboard focus, localized feedback, failure and retry, duplicate activation, and navigation during export. It inspects downloaded WAV data and decodes WebM / Opus when the browser supports it.
 
 ## Netlify
 

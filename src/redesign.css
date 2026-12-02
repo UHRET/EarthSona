@@ -261,7 +261,7 @@ main[data-page="explore"], main[data-page="library"], main[data-page="about"] { 
 .scan-route { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
 .scan-route span { color: var(--muted); font-size: 12px; }
 [data-theme="light"] .region-button:hover:not(:disabled),
-[data-theme="light"] .secondary:hover:not(:disabled),
+[data-theme="light"] .secondary:hover:not(:disabled, [data-export][aria-disabled="true"]),
 [data-theme="light"] .dataset-button:hover { background: var(--hover); }
 [data-theme="light"] .dataset-button[aria-current] { background: var(--selected); }
 [data-theme="light"] .category-tile svg { background: #172638; padding: 3px; border-radius: 6px; }
@@ -336,7 +336,7 @@ img:not(:where(.map img, .dataset-button img, .now-playing img, .catalog-entry >
   /* Match the production type floor while leaving the desktop component styles intact. */
   #app :where(p, small, span, strong, h3, label, summary, a, button, input, select, textarea, output,
     figcaption, .map-caption, .progress-label, .eyebrow, .status, .studio-source),
-  #export-status, #studio-status:not(:empty), #startup p { font-size: max(16px, 1em); }
+  #composition-status, #export-status, #studio-status:not(:empty), #startup p { font-size: max(16px, 1em); }
   #app h2 { font-size: max(18px, 1em); }
 
   #app :where(button, input:not([type="hidden"]), select, textarea, summary, a:not(.sr-only)),
