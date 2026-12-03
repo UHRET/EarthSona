@@ -8,6 +8,8 @@ EarthSona is an open-source Earth music player and scientific sonification platf
 
 <p><a href="docs/screenshots/iss-lightning-globe.webp"><img src="docs/screenshots/iss-lightning-globe.webp" width="900" alt="ISS Lightning displayed on the globe beside the Player controls"></a><br><em>ISS Lightning on the globe</em></p>
 
+The v0.1.1 release candidate improves mobile deployment parity, dataset loading and retry, and Studio export feedback. See the [release notes](CHANGELOG.md) and [owner acceptance checklist](docs/RELEASE-ACCEPTANCE.md). The public site link above opens the current production build.
+
 ## Listen, explore, create
 
 - **Listen.** Pick a region, tap or drag on the map, or let the Player scan across the image in a loop. Try Data Listening for a clear pitch contour or Ambient for a softer arrangement. Play/Stop and Escape stop playback. Automatic scan samples full columns. Select a map point to scan along its row or latitude, and use the position slider to audition another point on that route. The Player and Sonification Lab share the transport and speed setting, from 0.25× to 5×.
