@@ -8,7 +8,7 @@ EarthSona is an open-source Earth music player and scientific sonification platf
 
 <p><a href="docs/screenshots/iss-lightning-globe.webp"><img src="docs/screenshots/iss-lightning-globe.webp" width="900" alt="ISS Lightning displayed on the globe beside the Player controls"></a><br><em>ISS Lightning on the globe</em></p>
 
-The v0.1.1 release candidate improves mobile deployment parity, dataset loading and retry, and Studio export feedback. See the [release notes](CHANGELOG.md) and [owner acceptance checklist](docs/RELEASE-ACCEPTANCE.md). The public site link above opens the current production build.
+[EarthSona v0.1.1 — Stability and Foundation](https://github.com/grassified/EarthSona/releases/tag/v0.1.1) is published on the public site. This early-stage release improves mobile deployment parity, dataset loading and retry, and Studio export feedback. See the [changelog](CHANGELOG.md) and [release acceptance record](docs/RELEASE-ACCEPTANCE.md) for the tested configurations and outstanding physical-device, Safari/iOS, human listening and screen-reader checks.
 
 ## Listen, explore, create
 

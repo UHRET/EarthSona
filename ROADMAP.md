@@ -15,7 +15,7 @@ EarthSona is building an Earth music player for everyday listening, a way to exp
 ## Status
 
 - **v0.1.0 foundation.** Player, Explore, Sonification Lab, Library, Studio, and Settings in English and Turkish. Four image-based datasets, globe and 2D views for aligned imagery, and 2D-only GEDI. Motif, Flow, RGB Chords, column and row scans, local Studio preview and WAV export, and conditional WebM / Opus export.
-- **v0.1.1 candidate.** F1–F7 are complete. F9a prepares the version, documentation, and release artifact. Owner acceptance and publication are separate steps.
+- **v0.1.1 published.** F1–F7 and F9a–F9c are complete through release publication and verification. F8 remains deferred. The owner accepted the documented validation limitations for this early-stage release.
 - **Planned and exploratory.** Later milestones describe intended outcomes. Candidate datasets require evaluation.
 
 ## v0.1.1 — Stability and Foundation
@@ -24,7 +24,7 @@ EarthSona is building an Earth music player for everyday listening, a way to exp
 - **F4–F6.** Added on-demand original dataset loading, lightweight thumbnails, asset retries, and localized Studio export status with keyboard focus preservation.
 - **F7.** Validated sustained playback, cancellation, desktop Chromium background/resume, retained assets, and globe rendering on the merged baseline. F7 finished with validation findings and zero source changes.
 - **F8.** Deferred until a demonstrated maintenance, performance, or dataset-scaling requirement justifies architectural work.
-- **F9a.** See the [release notes](CHANGELOG.md), [F7 validation findings](docs/F7-VALIDATION.md), and [owner acceptance checklist](docs/RELEASE-ACCEPTANCE.md). Physical-device, screen-reader, and by-ear checks are pending.
+- **F9a–F9c.** Prepared the verified artifact, staged and tested the deployment, recorded automated acceptance, and published the exact deployment and [v0.1.1 release](https://github.com/grassified/EarthSona/releases/tag/v0.1.1). See the [release acceptance record](docs/RELEASE-ACCEPTANCE.md) and [F7 validation findings](docs/F7-VALIDATION.md). Physical-device, Safari/iOS, screen-reader announcements, and by-ear checks remain outstanding.
 
 ## v0.2.0 — Earth Data Expansion
 
