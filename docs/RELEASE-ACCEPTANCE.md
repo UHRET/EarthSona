@@ -1,6 +1,32 @@
 # EarthSona v0.1.1 owner acceptance
 
-All manual checks below are pending. Record the candidate commit, ZIP SHA-256, phone and OS, browser version, screen reader version, and observations for each check. Record the exact failing step for any unexpected behavior.
+The owner accepted the documented residual validation limitations and authorized publication on 20 December 2026. All manual checks below remain pending. Record the tested release commit, ZIP SHA-256, phone and OS, browser version, screen reader version, and observations for each check. Record the exact failing step for any unexpected behavior.
+
+## Published release identity
+
+- Release and tag: [v0.1.1](https://github.com/grassified/EarthSona/releases/tag/v0.1.1), exact source `f2b2a98ef39dcff86a256d19261f629317225225`.
+- [Merged-main CI](https://github.com/grassified/EarthSona/actions/runs/47023959537) passed at the tagged revision.
+- [Production](https://earthsona.netlify.app/) deploy `6b10db6179d012b043cf3348`, published from the existing verified staging deploy. Rollback deploy `6b0db22a2d65f04cb54b3d85` was ready at preflight. Non-production Team Login remained enabled.
+- ZIP SHA-256 `cedd782d16603d299d4df4bf86a3feb4d52ba84764a76c3dfe09ab2fe9f6534b`. All 15 local and public deployed file checksums matched, including case-sensitive paths.
+- Production returned anonymous HTTP 200. Integrated browser smoke verified Ocean Currents loading, advancing scan, Stop/Escape transport, Player/Studio navigation, no horizontal overflow at 390 × 844 CSS pixels, and a downloaded PCM mono 48 kHz 16-bit WAV.
+- Documentation follow-up is separate from the tagged source and published artifact. F8 is deferred.
+
+## Acceptance status
+
+| Check | Status | Evidence and remaining coverage |
+| --- | --- | --- |
+| Exact artifact and production inventory | PASS | 15/15 hashes matched; anonymous public HTTP 200. |
+| Physical phone gestures and rotation | PARTIAL | Android emulator gestures, slider and orientation; physical device NOT TESTED. |
+| Night Lights rising/falling motifs | PARTIAL | Objective digital pitch measurements; human mono listening NOT TESTED. |
+| Ocean Currents sustained Flow | PARTIAL | F7 and 17-second Android digital capture; subjective continuity NOT TESTED. |
+| Stop, Escape and replacement | PASS | Objective digital cancellation and production transport checks; physical audible silence NOT TESTED. |
+| Phone switching and lock/unlock | PARTIAL | Android emulator lifecycle observations; physical OS interruption and hidden-state behavior NOT TESTED. |
+| Bilingual accessibility and layout | PARTIAL | Names, keyboard focus, motion and layout inspected; actual screen-reader announcements and navigation NOT TESTED. |
+| Dataset failure and retry | PARTIAL | Browser and emulator recovery verified; speech announcements NOT TESTED. |
+| Studio editing, preview and export | PARTIAL | Automated controls, digital WAV and WebM/Opus checks; human listening and spoken feedback NOT TESTED. |
+| Safari/iOS | NOT TESTED | Linux WebKitGTK does not establish Safari compatibility. |
+
+F9a covered Chromium 159, Firefox 159 and Linux WebKitGTK 2.54.2. F9b.1 covered Android 15/API 35 x86_64 emulator Chrome 124.0.6367.219 and an integrated desktop browser. F7 measured 12 minutes of sustained playback and 52 wraps on its recorded baseline. One isolated Android Chrome SIGKILL during an instrumented gesture run did not reproduce in an uninstrumented retry. No physical-device performance, subjective listening, or actual TalkBack/Orca announcements were verified.
 
 ## Open the candidate
 
